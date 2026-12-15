@@ -3,17 +3,18 @@ namespace TRFutbok {
  [RequireComponent(typeof(Rigidbody2D))]
  public class BallShooter : MonoBehaviour {
   public Goalkeeper keeper;
-  public float powerMultiplier=3.2f, maxDrag=2f, shotDuration=.48f;
-  Rigidbody2D body; Camera cam; Vector2 startPosition, dragStart;
-  bool dragging,inFlight; float flightTimer; Vector3 targetPosition,originPosition;
+  public float powerMultiplier=3.2f,maxDrag=2f,shotDuration=.48f;
+  Rigidbody2D body;Camera cam;Vector2 startPosition,dragStart;
+  bool dragging,inFlight;float flightTimer;Vector3 targetPosition,originPosition;
   void Awake(){body=GetComponent<Rigidbody2D>();cam=Camera.main;startPosition=transform.position;body.bodyType=RigidbodyType2D.Kinematic;}
   void Update(){
-   if(FutbokGameManager.Instance==null || !FutbokGameManager.Instance.CanShoot)return;
-   if(!inFlight && Input.GetMouseButtonDown(0)){
+   if(FutbokGameManager.Instance==null||!FutbokGameManager.Instance.CanShoot)return;
+   if(cam==null)cam=Camera.main;
+   if(!inFlight&&Input.GetMouseButtonDown(0)){
     Vector2 p=cam.ScreenToWorldPoint(Input.mousePosition);
-    if(Vector2.Distance(p,transform.position)<.85f){dragging=true;dragStart=p;}
+    if(Vector2.Distance(p,transform.position)<.9f){dragging=true;dragStart=p;}
    }
-   if(dragging && Input.GetMouseButtonUp(0)){
+   if(dragging&&Input.GetMouseButtonUp(0)){
     Vector2 release=cam.ScreenToWorldPoint(Input.mousePosition);
     Vector2 pull=dragStart-release;
     if(pull.magnitude<.18f)pull=Vector2.up*.65f;
@@ -23,7 +24,7 @@ namespace TRFutbok {
     flightTimer+=Time.deltaTime;float t=Mathf.Clamp01(flightTimer/shotDuration);
     transform.position=Vector3.Lerp(originPosition,targetPosition,1f-Mathf.Pow(1f-t,3f));
     transform.localScale=Vector3.one*Mathf.Lerp(.72f,.28f,t);
-    if(t>=1f){inFlight=false;bool goal=keeper==null || !keeper.TrySave(targetPosition);FutbokGameManager.Instance.ResolveShot(goal);}
+    if(t>=1f){inFlight=false;bool goal=keeper==null||!keeper.TrySave(targetPosition);FutbokGameManager.Instance.ResolveShot(goal);}
    }
   }
   void Shoot(Vector2 pull){
